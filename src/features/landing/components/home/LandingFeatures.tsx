@@ -7,28 +7,30 @@ import { LandingFeatureCard } from "@/features/landing/components/home/LandingFe
  */
 export const LandingFeatures = () => {
     return (
-        <div className="max-w-7xl mx-auto py-16 lg:py-20">
-            <div className="text-center mb-12 lg:text-left">
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+        <section id="features" className="max-w-6xl mx-auto py-16 lg:py-20">
+            <div className="text-center mb-12 lg:text-left space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    Capabilities
+                </p>
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
                     Everything you need to track progress
                 </h2>
-                <p className="text-lg max-w-3xl lg:text-left">
-                    Progress Tracker comes with powerful features to help you
-                    monitor and analyze your daily progress across multiple
-                    domains with seamless integrations
+                <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto lg:mx-0 leading-relaxed">
+                    Powerful features to monitor and analyze daily progress
+                    across books, courses, and papers — with a clean, focused
+                    workflow.
                 </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
-                {webFeatures.map((feature, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                {webFeatures.map((feature) => (
                     <LandingFeatureCard
-                        key={index}
+                        key={feature.title}
                         icon={feature.icon}
                         title={feature.title}
                         paragraph={feature.paragraph}
                     />
                 ))}
             </div>
-        </div>
+        </section>
     );
 };
-

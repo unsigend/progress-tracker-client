@@ -4,7 +4,7 @@ import {
     Github,
     Target,
     Calendar,
-    Users,
+    FileText,
     type LucideIcon,
 } from "lucide-react";
 
@@ -25,7 +25,7 @@ export const webFeatures: WebFeature[] = [
         icon: BookOpen,
         title: "Multi-Domain Progress Tracking",
         paragraph:
-            "Track reading, courses, and projects in one unified dashboard with daily achievement monitoring.",
+            "Track reading, courses, and technical papers in one unified dashboard with daily achievement monitoring.",
     },
     {
         icon: BarChart3,
@@ -34,10 +34,10 @@ export const webFeatures: WebFeature[] = [
             "Get detailed analytics on your progress patterns and productivity trends with interactive charts.",
     },
     {
-        icon: Github,
-        title: "GitHub Integration",
+        icon: Calendar,
+        title: "Daily Progress Recording",
         paragraph:
-            "Automatically sync your coding progress with GitHub repositories and track project milestones.",
+            "Simple daily logging for pages, study sessions, and notes — with minimal friction.",
     },
     {
         icon: Target,
@@ -46,15 +46,15 @@ export const webFeatures: WebFeature[] = [
             "Set specific goals and break down large objectives into manageable daily targets.",
     },
     {
-        icon: Calendar,
-        title: "Daily Progress Recording",
+        icon: FileText,
+        title: "Paper Library",
         paragraph:
-            "Simple daily logging system to record achievements and notes with minimal friction.",
+            "Build a personal library of research and technical papers and track time spent on each one.",
     },
     {
-        icon: Users,
+        icon: Github,
         title: "Open Source Community",
         paragraph:
-            "Built with transparency in mind. Contribute, request features, and benefit from community improvements.",
+            "Built in the open. Contribute, request features, and benefit from community improvements.",
     },
 ];

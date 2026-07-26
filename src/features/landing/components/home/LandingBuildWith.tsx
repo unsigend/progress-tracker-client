@@ -22,14 +22,17 @@ export const LandingBuildWith = () => {
         theme === "dark"
             ? "#0b0b0b"
             : theme === "light"
-            ? "#ffffff"
-            : undefined;
+              ? "#ffffff"
+              : undefined;
 
     return (
-        <div className="mb-12">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="text-center mb-8">
-                    <p className="text-xl text-muted-foreground font-medium">
+        <section className="py-10 lg:py-14 mb-4">
+            <div className="max-w-6xl mx-auto">
+                <div className="text-center mb-8 space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                        Stack
+                    </p>
+                    <p className="text-xl sm:text-2xl font-bold tracking-tight">
                         Built with modern technologies
                     </p>
                 </div>
@@ -51,6 +54,6 @@ export const LandingBuildWith = () => {
                     />
                 </div>
             </div>
-        </div>
+        </section>
     );
 };

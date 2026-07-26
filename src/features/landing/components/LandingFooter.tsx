@@ -156,7 +156,7 @@ export const LandingFooter = () => {
                         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                             {/* Copyright */}
                             <p className="text-muted-foreground text-sm">
-                                © 2025 Progress Tracker. All rights reserved.
+                                © 2026 Progress Tracker. All rights reserved.
                             </p>
 
                             {/* Social Links */}
