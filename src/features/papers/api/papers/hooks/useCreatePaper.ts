@@ -45,6 +45,9 @@ export const useCreatePaper = () => {
             queryClient.invalidateQueries({
                 queryKey: API_KEY_FACTORY().PAPERS.MY_PAPERS(false),
             });
+            queryClient.invalidateQueries({
+                queryKey: API_KEY_FACTORY().PAPERS.CATEGORIES(),
+            });
         },
         onError: (error: AxiosError<IErrorResponse>) => {
             const errorModel: IErrorResponse = error.response

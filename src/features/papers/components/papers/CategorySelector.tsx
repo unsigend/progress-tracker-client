@@ -1,15 +1,11 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
-import { X, Plus } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PAPER_CONSTANTS } from "@/constants/paper.constant";
+import { usePaperCategories } from "@/features/papers/api/papers/hooks/usePaperCategories";
 
 /**
  * CategorySelectorProps - Interface for CategorySelector component props
@@ -21,40 +17,80 @@ interface CategorySelectorProps {
 }
 
 /**
- * CategorySelector - Component for selecting paper categories
- * @param props - The props for the CategorySelector component
- * @returns CategorySelector component
+ * CategorySelector - Selects paper categories from the backend category list.
+ * Uses an inline dropdown (not a portal popover) so focus/selection stays stable
+ * while picking multiple categories.
  */
 export const CategorySelector = ({
     selectedCategories,
     onCategoriesChange,
     className,
 }: CategorySelectorProps) => {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [isOpen, setIsOpen] = useState(false);
+    const { data: categories = [], isLoading, isError } = usePaperCategories();
 
     const maxCategories = PAPER_CONSTANTS.PAPER.CATEGORIES_MAX_LENGTH;
     const canAddMore = selectedCategories.length < maxCategories;
 
+    const categoryNames = useMemo(
+        () => categories.map((category) => category.name).filter(Boolean),
+        [categories]
+    );
+
     const query = searchQuery.toLowerCase().trim();
-    const filteredCategories = query
-        ? PAPER_CONSTANTS.PAPER.PREDEFINED_CATEGORIES.filter((cat) =>
-            cat.toLowerCase().includes(query)
-        )
-        : [];
+    const filteredCategories = useMemo(() => {
+        const available = categoryNames.filter(
+            (cat) =>
+                !selectedCategories.some(
+                    (selected) => selected.toLowerCase() === cat.toLowerCase()
+                )
+        );
+        if (!query) return available;
+        return available.filter((cat) => cat.toLowerCase().includes(query));
+    }, [categoryNames, query, selectedCategories]);
 
     const trimmedQuery = searchQuery.trim();
     const isCustomCategory =
-        trimmedQuery &&
-        !PAPER_CONSTANTS.PAPER.PREDEFINED_CATEGORIES.some(
+        !!trimmedQuery &&
+        !categoryNames.some(
             (cat) => cat.toLowerCase() === trimmedQuery.toLowerCase()
         );
-
     const isAlreadySelected = trimmedQuery
         ? selectedCategories.some(
-            (cat) => cat.toLowerCase() === trimmedQuery.toLowerCase()
-        )
+              (cat) => cat.toLowerCase() === trimmedQuery.toLowerCase()
+          )
         : false;
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+            const target = event.target as Node | null;
+            if (!target || !rootRef.current?.contains(target)) {
+                setIsOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setIsOpen(false);
+                inputRef.current?.blur();
+            }
+        };
+
+        document.addEventListener("mousedown", handlePointerDown);
+        document.addEventListener("touchstart", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("mousedown", handlePointerDown);
+            document.removeEventListener("touchstart", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isOpen]);
 
     const handleAddCategory = (category: string) => {
         if (!canAddMore) return;
@@ -64,9 +100,19 @@ export const CategorySelector = ({
             (cat) => cat.toLowerCase() === trimmedCategory.toLowerCase()
         );
         if (isDuplicate) return;
-        onCategoriesChange([...selectedCategories, trimmedCategory]);
+
+        const next = [...selectedCategories, trimmedCategory];
+        onCategoriesChange(next);
         setSearchQuery("");
-        setIsOpen(false);
+
+        if (next.length >= maxCategories) {
+            setIsOpen(false);
+            inputRef.current?.blur();
+            return;
+        }
+
+        setIsOpen(true);
+        inputRef.current?.focus();
     };
 
     const handleRemoveCategory = (categoryToRemove: string) => {
@@ -75,8 +121,10 @@ export const CategorySelector = ({
         );
     };
 
+    const showDropdown = isOpen && canAddMore;
+
     return (
-        <div className={cn("space-y-3", className)}>
+        <div ref={rootRef} className={cn("space-y-3", className)}>
             {selectedCategories.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                     {selectedCategories.map((category) => (
@@ -98,77 +146,105 @@ export const CategorySelector = ({
                 </div>
             )}
 
-            <Popover open={isOpen} onOpenChange={setIsOpen}>
-                <PopoverTrigger asChild>
-                    <div className="relative">
-                        <Input
-                            placeholder={
-                                canAddMore
-                                    ? "Add a category..."
-                                    : `Max ${maxCategories} categories`
-                            }
-                            value={searchQuery}
-                            disabled={!canAddMore}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                setSearchQuery(value);
-                                setIsOpen(!!value.trim());
-                            }}
-                            onFocus={() => {
-                                if (searchQuery.trim()) setIsOpen(true);
-                            }}
-                        />
-                    </div>
-                </PopoverTrigger>
-                <PopoverContent
-                    className="w-[var(--radix-popover-trigger-width)] p-2"
-                    align="start"
-                    onOpenAutoFocus={(e) => e.preventDefault()}
-                >
-                    <div className="max-h-48 overflow-y-auto space-y-1">
-                        {filteredCategories.map((category) => {
-                            const selected = selectedCategories.some(
-                                (cat) =>
-                                    cat.toLowerCase() ===
-                                    category.toLowerCase()
-                            );
-                            return (
+            <div className="relative">
+                <Input
+                    ref={inputRef}
+                    placeholder={
+                        canAddMore
+                            ? "Search categories..."
+                            : `Max ${maxCategories} categories`
+                    }
+                    value={searchQuery}
+                    disabled={!canAddMore}
+                    autoComplete="off"
+                    onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        if (canAddMore) setIsOpen(true);
+                    }}
+                    onFocus={() => {
+                        if (canAddMore) setIsOpen(true);
+                    }}
+                    onClick={() => {
+                        if (canAddMore) setIsOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                        if (
+                            e.key === "Enter" &&
+                            trimmedQuery &&
+                            !isAlreadySelected &&
+                            canAddMore
+                        ) {
+                            e.preventDefault();
+                            handleAddCategory(trimmedQuery);
+                        }
+                    }}
+                />
+
+                {showDropdown && (
+                    <div
+                        className="absolute left-0 right-0 top-full z-50 mt-1 rounded-md border bg-popover p-2 text-popover-foreground shadow-md"
+                        onMouseDown={(e) => {
+                            // Keep input focus; avoid blur-driven close while clicking options
+                            e.preventDefault();
+                        }}
+                    >
+                        <div className="max-h-56 space-y-1 overflow-y-auto">
+                            {isLoading && (
+                                <div className="flex items-center justify-center gap-2 px-2 py-3 text-sm text-muted-foreground">
+                                    <Loader2 className="size-4 animate-spin" />
+                                    Loading categories...
+                                </div>
+                            )}
+
+                            {!isLoading && isError && (
+                                <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                                    Could not load categories. Type to add a
+                                    custom one.
+                                </p>
+                            )}
+
+                            {!isLoading &&
+                                !isError &&
+                                filteredCategories.length === 0 &&
+                                !isCustomCategory && (
+                                    <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                                        {query
+                                            ? "No matching categories"
+                                            : "No categories yet. Type to create one."}
+                                    </p>
+                                )}
+
+                            {filteredCategories.map((category) => (
                                 <Button
                                     key={category}
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    disabled={selected || !canAddMore}
                                     className="w-full justify-start"
                                     onClick={() => handleAddCategory(category)}
                                 >
                                     {category}
                                 </Button>
-                            );
-                        })}
-                        {isCustomCategory && !isAlreadySelected && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={!canAddMore}
-                                className="w-full justify-start"
-                                onClick={() => handleAddCategory(trimmedQuery)}
-                            >
-                                <Plus className="size-3.5 mr-2" />
-                                Add &quot;{trimmedQuery}&quot;
-                            </Button>
-                        )}
-                        {query &&
-                            filteredCategories.length === 0 &&
-                            !isCustomCategory && (
-                                <p className="text-xs text-muted-foreground px-2 py-1.5">
-                                    No matching categories
-                                </p>
+                            ))}
+
+                            {isCustomCategory && !isAlreadySelected && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="w-full justify-start"
+                                    onClick={() =>
+                                        handleAddCategory(trimmedQuery)
+                                    }
+                                >
+                                    <Plus className="mr-2 size-3.5" />
+                                    Add &quot;{trimmedQuery}&quot;
+                                </Button>
                             )}
+                        </div>
                     </div>
-                </PopoverContent>
-            </Popover>
+                )}
+            </div>
         </div>
     );
 };

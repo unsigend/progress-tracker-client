@@ -78,7 +78,7 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
     };
 
     return (
-        <div className="w-full max-w-7xl">
+        <div className="w-full max-w-8xl">
             <Card className="border-border/50 shadow-sm">
                 <CardContent className="p-8 sm:p-10 md:p-12 lg:p-14">
                     <div className="mb-8 flex justify-between items-center">
@@ -114,7 +114,7 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
                             <Loader2 className="size-6 animate-spin text-muted-foreground" />
                         </div>
                     ) : paper ? (
-                        <div className="mt-4 flex flex-col gap-10 lg:flex-row lg:gap-14">
+                        <div className="mt-4 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-18">
                             <div className="min-w-0 flex-1 space-y-6">
                                 <div className="space-y-3">
                                     <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground leading-tight tracking-tight">
@@ -170,11 +170,10 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
                             </div>
 
                             {paper.fileUrl && (
-                                <div className="flex w-full justify-start lg:w-[24rem] lg:shrink-0 lg:justify-end xl:w-[28rem]">
+                                <div className="w-full max-w-sm shrink-0 self-start sm:max-w-md lg:w-[26rem] lg:max-w-none xl:w-[28rem]">
                                     <PaperPdfPreview
                                         fileUrl={paper.fileUrl}
                                         title={paper.title}
-                                        className="aspect-[8.5/11] h-auto w-full max-w-md lg:max-w-none"
                                     />
                                 </div>
                             )}

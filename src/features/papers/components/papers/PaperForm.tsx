@@ -271,10 +271,10 @@ export const PaperForm = ({ mode, paperId }: PaperFormProps) => {
                                             formData.categories || []
                                         }
                                         onCategoriesChange={(categories) =>
-                                            setFormData({
-                                                ...formData,
+                                            setFormData((prev) => ({
+                                                ...prev,
                                                 categories,
-                                            })
+                                            }))
                                         }
                                     />
                                 </div>

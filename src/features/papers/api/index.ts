@@ -7,6 +7,7 @@ export * from "./papers/hooks/useUpdatePaper";
 export * from "./papers/hooks/useDeletePaper";
 export * from "./papers/hooks/useMyPapers";
 export * from "./papers/hooks/useMarkPaperAsPublic";
+export * from "./papers/hooks/usePaperCategories";
 export * from "./papers/models/model";
 
 // User Papers

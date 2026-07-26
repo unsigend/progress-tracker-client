@@ -20,16 +20,16 @@ interface PaperPdfPreviewProps {
 }
 
 /**
- * PaperPdfPreview - Renders the first page of a PDF in a cover-like box.
+ * PaperPdfPreview - Renders the full first page of a PDF in a cover-like box.
+ * Height follows the page aspect so one complete page is always visible.
  * Clicking opens the PDF in a new tab.
- * @param props - Component props
- * @returns PaperPdfPreview component
  */
 export const PaperPdfPreview = ({
     fileUrl,
     title = "Paper PDF",
     className,
 }: PaperPdfPreviewProps) => {
+    const containerRef = useRef<HTMLAnchorElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
@@ -39,7 +39,7 @@ export const PaperPdfPreview = ({
         let renderTask: RenderTask | null = null;
 
         const renderFirstPage = async () => {
-            if (!fileUrl || !canvasRef.current) return;
+            if (!fileUrl || !canvasRef.current || !containerRef.current) return;
 
             setIsLoading(true);
             setHasError(false);
@@ -63,21 +63,22 @@ export const PaperPdfPreview = ({
                     return;
                 }
 
-                const container = canvas.parentElement;
                 const containerWidth = Math.max(
-                    container?.clientWidth || canvas.clientWidth || 320,
-                    280
+                    containerRef.current.clientWidth || 384,
+                    320
                 );
                 const unscaled = page.getViewport({ scale: 1 });
-                // Fit page width; render a bit sharper than CSS pixels for clearer text
-                const scale = (containerWidth / unscaled.width) * 1.25;
+                // Fit full page width; render sharper than CSS pixels for clearer text
+                const scale = (containerWidth / unscaled.width) * 1.35;
                 const viewport = page.getViewport({ scale });
 
                 const outputScale = window.devicePixelRatio || 1;
                 canvas.width = Math.floor(viewport.width * outputScale);
                 canvas.height = Math.floor(viewport.height * outputScale);
-                canvas.style.width = "100%";
-                canvas.style.height = "auto";
+                canvas.style.width = `${containerWidth}px`;
+                canvas.style.height = `${Math.floor(
+                    (viewport.height / viewport.width) * containerWidth
+                )}px`;
 
                 context.setTransform(outputScale, 0, 0, outputScale, 0, 0);
 
@@ -108,24 +109,26 @@ export const PaperPdfPreview = ({
 
     return (
         <a
+            ref={containerRef}
             href={fileUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open PDF: ${title}`}
             className={cn(
-                "group relative block aspect-[8.5/11] w-64 bg-card rounded-sm shadow-lg border border-border overflow-hidden",
-                "transition-all duration-200 hover:scale-[1.02] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "group relative block w-full shrink-0 self-start overflow-hidden rounded-sm border border-border bg-card shadow-lg",
+                "transition-all duration-200 hover:scale-[1.02] hover:shadow-xl",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                isLoading && !hasError && "aspect-[8.5/11]",
                 className
             )}
         >
-            {/* Paper edge / spine accent */}
-            <div className="absolute inset-y-0 left-0 w-1 bg-muted z-10" />
-            <div className="absolute inset-y-0 left-1 w-px bg-background/70 z-10" />
+            <div className="absolute inset-y-0 left-0 z-10 w-1 bg-muted" />
+            <div className="absolute inset-y-0 left-1 z-10 w-px bg-background/70" />
 
             <canvas
                 ref={canvasRef}
                 className={cn(
-                    "absolute inset-x-0 top-0 w-full bg-background",
+                    "block w-full bg-background",
                     (isLoading || hasError) && "opacity-0"
                 )}
             />
@@ -137,7 +140,7 @@ export const PaperPdfPreview = ({
             )}
 
             {hasError && !isLoading && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/30 px-3 text-center">
+                <div className="absolute inset-0 flex min-h-[28rem] flex-col items-center justify-center gap-2 bg-muted/30 px-3 text-center">
                     <FileText className="size-8 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground">
                         Preview unavailable
@@ -149,7 +152,7 @@ export const PaperPdfPreview = ({
             )}
 
             {!isLoading && !hasError && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent px-2 py-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent px-2 py-2 opacity-0 transition-opacity group-hover:opacity-100">
                     <span className="text-[10px] font-medium text-white">
                         Open PDF
                     </span>
