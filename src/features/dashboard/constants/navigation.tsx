@@ -1,5 +1,6 @@
 import {
     BookOpen,
+    FileText,
     GraduationCap,
     Home,
     type LucideIcon,
@@ -34,6 +35,11 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
         name: "Courses",
         href: ROUTES_CONSTANTS.DASHBOARD().COURSES().HOME(),
         icon: GraduationCap,
+    },
+    {
+        name: "Papers",
+        href: ROUTES_CONSTANTS.DASHBOARD().PAPERS().HOME(),
+        icon: FileText,
     },
     {
         name: "Settings",

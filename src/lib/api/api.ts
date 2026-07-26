@@ -479,6 +479,116 @@ export interface CourseRecordingResponseDto {
   notes: string | null;
 }
 
+export interface PaperResponseDto {
+  /** The id of the paper */
+  id: string;
+  /** The title of the paper */
+  title: string;
+  /** The authors of the paper */
+  authors: string[];
+  /** The publication year of the paper */
+  year: number;
+  /** The abstract of the paper */
+  abstract: string | null;
+  /** The categories of the paper */
+  categories: string[];
+  /** The file url of the paper */
+  fileUrl: string | null;
+  /** Whether the paper is public */
+  isPublic: boolean;
+  /** The creator id of the paper */
+  createdById: string;
+  /**
+   * The created at of the paper
+   * @format date-time
+   */
+  createdAt: string;
+  /**
+   * The updated at of the paper
+   * @format date-time
+   */
+  updatedAt: string;
+}
+
+export interface PapersResponseDto {
+  /** The papers */
+  papers: PaperResponseDto[];
+  /** The total count of the papers */
+  totalCount: number;
+}
+
+export interface PaperCategoryResponseDto {
+  /** The id of the category */
+  id: string;
+  /** The name of the category */
+  name: string;
+  /**
+   * The created at of the category
+   * @format date-time
+   */
+  createdAt: string;
+  /**
+   * The updated at of the category
+   * @format date-time
+   */
+  updatedAt: string;
+}
+
+export interface PaperCategoriesResponseDto {
+  /** The categories */
+  categories: PaperCategoryResponseDto[];
+  /** The total count of the categories */
+  totalCount: number;
+}
+
+export interface UserPaperResponseDto {
+  /** The id of the user paper */
+  id: string;
+  /** The paper id of the user paper */
+  paperId: string;
+  /** The status of the user paper */
+  status: "IN_PROGRESS" | "COMPLETED";
+  /** The total minutes spent on the paper */
+  totalMinutes: number;
+  /**
+   * The completed date of the user paper
+   * @format date-time
+   */
+  completedDate: string | null;
+  /**
+   * The created at of the user paper
+   * @format date-time
+   */
+  createdAt: string;
+  /**
+   * The updated at of the user paper
+   * @format date-time
+   */
+  updatedAt: string;
+  /** The nested paper when expand=true */
+  paper: PaperResponseDto | null;
+}
+
+export interface UserPapersResponseDto {
+  /** The user papers */
+  userPapers: UserPaperResponseDto[];
+  /** The total count of the user papers */
+  totalCount: number;
+}
+
+export interface UserPaperCreateRequestDto {
+  /** The paper id of the user paper */
+  paperId: string;
+}
+
+export interface AddMinutesRequestDto {
+  /**
+   * The minutes to add to the aggregated recording
+   * @min 0
+   */
+  minutes: number;
+}
+
 export interface ReadingRecordingRequestDto {
   /**
    * The start date of the reading recording
@@ -717,7 +827,7 @@ export class HttpClient<SecurityDataType = unknown> {
  * @license MIT (https://opensource.org/licenses/MIT)
  * @contact
  *
- * API documentation for the Progress Tracker application
+ * API for Progress Tracker. Track reading, courses, and papers with auth and analytics.
  */
 export class Api<
   SecurityDataType extends unknown,
@@ -1826,6 +1936,344 @@ export class Api<
     ) =>
       this.request<CourseRecordingResponseDto, void>({
         path: `/api/v1/user-course/${id}/recordings`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerCreate
+     * @summary Create a paper with a required PDF uploaded to S3
+     * @request POST:/api/v1/papers
+     */
+    paperControllerCreate: (
+      data: {
+        title: string;
+        authors: string[];
+        year: number;
+        abstract?: string;
+        categories?: string[];
+        isPublic?: boolean;
+        /**
+         * Raw PDF file uploaded to AWS S3
+         * @format binary
+         */
+        paperFile: File;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<PaperResponseDto, void>({
+        path: `/api/v1/papers`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerFindAll
+     * @summary Find all public papers
+     * @request GET:/api/v1/papers
+     */
+    paperControllerFindAll: (
+      query?: {
+        /** The field to query (title|authors|category|year|isPublic) */
+        field?: string;
+        /** The value to query */
+        value?: string;
+        /** The sort to query */
+        sort?: string;
+        /** The order to query */
+        order?: "asc" | "desc";
+        /** The limit to query */
+        limit?: number;
+        /** The page to query */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<PapersResponseDto, void>({
+        path: `/api/v1/papers`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerMyPapers
+     * @summary Find my papers
+     * @request GET:/api/v1/papers/my-papers
+     */
+    paperControllerMyPapers: (
+      query?: {
+        /** The field to query (title|authors|category|year|isPublic) */
+        field?: string;
+        /** The value to query */
+        value?: string;
+        /** The sort to query */
+        sort?: string;
+        /** The order to query */
+        order?: "asc" | "desc";
+        /** The limit to query */
+        limit?: number;
+        /** The page to query */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<PapersResponseDto, void>({
+        path: `/api/v1/papers/my-papers`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerFindCategories
+     * @summary Find all paper categories
+     * @request GET:/api/v1/papers/categories
+     */
+    paperControllerFindCategories: (params: RequestParams = {}) =>
+      this.request<PaperCategoriesResponseDto, void>({
+        path: `/api/v1/papers/categories`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerFindById
+     * @summary Find a paper by id
+     * @request GET:/api/v1/papers/{id}
+     */
+    paperControllerFindById: (id: string, params: RequestParams = {}) =>
+      this.request<PaperResponseDto, void>({
+        path: `/api/v1/papers/${id}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerUpdate
+     * @summary Update a paper and optionally replace the PDF in S3
+     * @request PUT:/api/v1/papers/{id}
+     */
+    paperControllerUpdate: (
+      id: string,
+      data: {
+        title?: string;
+        authors?: string[];
+        year?: number;
+        abstract?: string;
+        categories?: string[];
+        isPublic?: boolean;
+        /**
+         * Optional replacement PDF uploaded to AWS S3
+         * @format binary
+         */
+        paperFile?: File;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<PaperResponseDto, void>({
+        path: `/api/v1/papers/${id}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Paper
+     * @name PaperControllerDelete
+     * @summary Delete a paper by id
+     * @request DELETE:/api/v1/papers/{id}
+     */
+    paperControllerDelete: (id: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/v1/papers/${id}`,
+        method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerFindAll
+     * @summary Find all user papers
+     * @request GET:/api/v1/user-paper
+     */
+    userPaperControllerFindAll: (
+      query: {
+        /** The field to query */
+        field?: string;
+        /** The value to query */
+        value?: string;
+        /** The sort to query */
+        sort?: "createdAt" | "updatedAt" | "completedDate" | "totalMinutes";
+        /** The order to query */
+        order?: "asc" | "desc";
+        /** The limit to query */
+        limit?: number;
+        /** The page to query */
+        page?: number;
+        /**
+         * Whether to expand nested paper
+         * @default false
+         */
+        expand: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UserPapersResponseDto, void>({
+        path: `/api/v1/user-paper`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerCreate
+     * @summary Create a user paper
+     * @request POST:/api/v1/user-paper
+     */
+    userPaperControllerCreate: (
+      data: UserPaperCreateRequestDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserPaperResponseDto, void>({
+        path: `/api/v1/user-paper`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerFindById
+     * @summary Find a user paper by id
+     * @request GET:/api/v1/user-paper/{id}
+     */
+    userPaperControllerFindById: (
+      id: string,
+      query: {
+        /**
+         * Whether to expand nested paper
+         * @default false
+         */
+        expand: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UserPaperResponseDto, void>({
+        path: `/api/v1/user-paper/${id}`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerDelete
+     * @summary Delete a user paper
+     * @request DELETE:/api/v1/user-paper/{id}
+     */
+    userPaperControllerDelete: (id: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/v1/user-paper/${id}`,
+        method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerMarkComplete
+     * @summary Mark a user paper as complete
+     * @request PATCH:/api/v1/user-paper/{id}/complete
+     */
+    userPaperControllerMarkComplete: (id: string, params: RequestParams = {}) =>
+      this.request<UserPaperResponseDto, void>({
+        path: `/api/v1/user-paper/${id}/complete`,
+        method: "PATCH",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerUnmarkComplete
+     * @summary Unmark a user paper as complete
+     * @request PATCH:/api/v1/user-paper/{id}/uncomplete
+     */
+    userPaperControllerUnmarkComplete: (
+      id: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserPaperResponseDto, void>({
+        path: `/api/v1/user-paper/${id}/uncomplete`,
+        method: "PATCH",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags UserPaper
+     * @name UserPaperControllerAddMinutes
+     * @summary Add minutes to the aggregated paper recording
+     * @request POST:/api/v1/user-paper/{id}/recordings
+     */
+    userPaperControllerAddMinutes: (
+      id: string,
+      data: AddMinutesRequestDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserPaperResponseDto, void>({
+        path: `/api/v1/user-paper/${id}/recordings`,
         method: "POST",
         body: data,
         type: ContentType.Json,

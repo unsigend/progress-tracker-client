@@ -5,6 +5,7 @@ import { DashboardSettingsPage } from "@/pages/dashboard/settings";
 import { ROUTES_CONSTANTS } from "@/constants/routes.constant";
 import { ReadingRoutes } from "./dashboard/reading.routes";
 import { CoursesRoutes } from "./dashboard/courses.routes";
+import { PapersRoutes } from "./dashboard/papers.routes";
 import { ProjectsRoutes } from "./dashboard/projects.routes";
 import { Protector } from "@/pages/protector";
 
@@ -37,6 +38,9 @@ export const DashboardRoutes = (
 
         {/* Courses Routes */}
         {CoursesRoutes}
+
+        {/* Papers Routes */}
+        {PapersRoutes}
 
         {/* Projects Routes */}
         {ProjectsRoutes}

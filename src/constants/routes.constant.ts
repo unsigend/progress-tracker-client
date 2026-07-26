@@ -97,6 +97,39 @@ export const ROUTES_CONSTANTS = {
                     },
                 };
             },
+            PAPERS() {
+                return {
+                    HOME: (): string => `${DASHBOARD_ROOT}/papers`,
+                    LIST: () => {
+                        return {
+                            HOME: (): string =>
+                                `${DASHBOARD_ROOT}/papers/list`,
+                            NEW: (): string =>
+                                `${DASHBOARD_ROOT}/papers/list/new`,
+                            EDIT: (id?: string): string =>
+                                `${DASHBOARD_ROOT}/papers/list/${
+                                    id ?? ":id"
+                                }/edit`,
+                            DETAIL: (id?: string): string =>
+                                `${DASHBOARD_ROOT}/papers/list/${id ?? ":id"}`,
+                        };
+                    },
+                    USER_PAPERS() {
+                        return {
+                            DETAIL: (id?: string): string =>
+                                `${DASHBOARD_ROOT}/papers/user-papers/${
+                                    id ?? ":id"
+                                }`,
+                        };
+                    },
+                    RECORDINGS() {
+                        return {
+                            NEW: (): string =>
+                                `${DASHBOARD_ROOT}/papers/recordings/new`,
+                        };
+                    },
+                };
+            },
             PROJECTS() {
                 return {
                     HOME: (): string => `${DASHBOARD_ROOT}/projects`,

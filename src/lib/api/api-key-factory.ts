@@ -3,6 +3,8 @@ import type { CoursesQuery } from "@/features/courses/api/courses/models/model";
 import type { UserCourseQuery } from "@/features/courses/api/user-courses/model/model";
 import type { BookQuery } from "@/features/reading/api/books/models/model";
 import type { UserBookQuery } from "@/features/reading/api/user-books/model/model";
+import type { PapersQuery } from "@/features/papers/api/papers/models/model";
+import type { UserPaperQuery } from "@/features/papers/api/user-papers/model/model";
 import { DatesUtils } from "@/lib/utils/dates";
 
 const RESOURCES_KEYS = {
@@ -14,6 +16,8 @@ const RESOURCES_KEYS = {
     COURSES: "courses",
     USER_COURSES: "user-courses",
     COURSE_RECORDINGS: "course-recordings",
+    PAPERS: "papers",
+    USER_PAPERS: "user-papers",
 };
 
 /**
@@ -95,6 +99,28 @@ export const API_KEY_FACTORY = () => {
             },
             DETAIL: (id: string) => {
                 return [RESOURCES_KEYS.USER_COURSES, "detail", id];
+            },
+        },
+        PAPERS: {
+            MY_PAPERS: (isPrivate: boolean) => {
+                return [RESOURCES_KEYS.PAPERS, "my-papers", isPrivate];
+            },
+            LIST: (query: PapersQuery) => {
+                return [RESOURCES_KEYS.PAPERS, "all", query];
+            },
+            DETAIL: (id: string) => {
+                return [RESOURCES_KEYS.PAPERS, "detail", id];
+            },
+            CATEGORIES: () => {
+                return [RESOURCES_KEYS.PAPERS, "categories"];
+            },
+        },
+        USER_PAPERS: {
+            LIST: (query: UserPaperQuery) => {
+                return [RESOURCES_KEYS.USER_PAPERS, "all", query];
+            },
+            DETAIL: (id: string) => {
+                return [RESOURCES_KEYS.USER_PAPERS, "detail", id];
             },
         },
         STATISTICS: {
