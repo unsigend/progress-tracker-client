@@ -64,10 +64,13 @@ export const PaperPdfPreview = ({
                 }
 
                 const container = canvas.parentElement;
-                const containerWidth =
-                    container?.clientWidth || canvas.clientWidth || 192;
+                const containerWidth = Math.max(
+                    container?.clientWidth || canvas.clientWidth || 320,
+                    280
+                );
                 const unscaled = page.getViewport({ scale: 1 });
-                const scale = containerWidth / unscaled.width;
+                // Fit page width; render a bit sharper than CSS pixels for clearer text
+                const scale = (containerWidth / unscaled.width) * 1.25;
                 const viewport = page.getViewport({ scale });
 
                 const outputScale = window.devicePixelRatio || 1;
@@ -110,8 +113,8 @@ export const PaperPdfPreview = ({
             rel="noopener noreferrer"
             aria-label={`Open PDF: ${title}`}
             className={cn(
-                "group relative block w-40 h-52 md:w-48 md:h-64 bg-card rounded-sm shadow-lg border border-border overflow-hidden",
-                "transition-all duration-300 hover:shadow-xl hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "group relative block aspect-[8.5/11] w-64 bg-card rounded-sm shadow-lg border border-border overflow-hidden",
+                "transition-all duration-200 hover:scale-[1.02] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 className
             )}
         >

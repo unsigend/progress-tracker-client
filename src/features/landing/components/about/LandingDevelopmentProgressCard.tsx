@@ -22,11 +22,10 @@ export const LandingDevelopmentProgressCard = ({
     return (
         <div className="relative flex items-start">
             <div
-                className={`absolute left-6 w-4 h-4 rounded-full border-4 bg-background z-10 ${
-                    item.status === "completed"
+                className={`absolute left-6 w-4 h-4 rounded-full border-4 bg-background z-10 ${item.status === "completed"
                         ? "border-green-500"
                         : "border-border"
-                }`}
+                    }`}
             >
                 {item.status === "completed" && (
                     <CheckCircle className="w-3 h-3 text-green-500 absolute -top-0.5 -left-0.5" />
@@ -38,10 +37,18 @@ export const LandingDevelopmentProgressCard = ({
             <div className="ml-16 w-full">
                 <Card className="border border-border transition-all duration-200 hover:shadow-md">
                     <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-xl font-semibold text-foreground">
-                                {item.title}
-                            </h3>
+                        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0 space-y-1.5">
+                                <Badge
+                                    variant="outline"
+                                    className="font-mono text-[11px] tracking-wide"
+                                >
+                                    {item.version}
+                                </Badge>
+                                <h3 className="text-xl font-semibold text-foreground">
+                                    {item.title}
+                                </h3>
+                            </div>
                             <Badge
                                 variant={
                                     item.status === "completed"
@@ -54,11 +61,11 @@ export const LandingDevelopmentProgressCard = ({
                                         : "bg-muted text-muted-foreground hover:bg-muted"
                                 }
                             >
-                                {item.date || "Coming Soon"}
+                                {item.publishDate || "Coming Soon"}
                             </Badge>
                         </div>
                         <p className="text-muted-foreground leading-relaxed">
-                            {item.description}
+                            {item.desc}
                         </p>
                     </CardContent>
                 </Card>
@@ -66,4 +73,3 @@ export const LandingDevelopmentProgressCard = ({
         </div>
     );
 };
-

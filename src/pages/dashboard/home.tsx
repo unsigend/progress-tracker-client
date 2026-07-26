@@ -1,28 +1,19 @@
-import { ExploreBooksLibraryCard } from "@/features/dashboard/components/home/ExploreBooksLibraryCard";
-import { FindNewCoursesCard } from "@/features/dashboard/components/home/FindNewCoursesCard";
+import { DashboardWelcome } from "@/features/dashboard/components/home/DashboardWelcome";
+import { DashboardTrackOverview } from "@/features/dashboard/components/home/DashboardTrackOverview";
+import { DashboardQuickActions } from "@/features/dashboard/components/home/DashboardQuickActions";
+import { DashboardHowItWorks } from "@/features/dashboard/components/home/DashboardHowItWorks";
 
 /**
- * DashboardHomePage - The page for the dashboard home
+ * DashboardHomePage - Main tracking dashboard home with Reading, Courses, and Papers entry points.
  * @returns DashboardHomePage component
  */
 export const DashboardHomePage = () => {
     return (
-        <div className="mx-auto max-w-screen-2xl p-4 sm:p-6 lg:p-8">
-            <div className="grid grid-cols-12 gap-4 sm:gap-6 lg:gap-8 auto-rows-min">
-                {/* Explore Books Library */}
-                <div className="col-span-12 lg:col-span-6 flex items-start justify-center lg:justify-start">
-                    <div className="w-full h-[280px]">
-                        <ExploreBooksLibraryCard />
-                    </div>
-                </div>
-
-                {/* Find New Courses */}
-                <div className="col-span-12 lg:col-span-6 flex items-start justify-center lg:justify-end">
-                    <div className="w-full h-[280px]">
-                        <FindNewCoursesCard />
-                    </div>
-                </div>
-            </div>
+        <div className="mx-auto w-full max-w-6xl space-y-8 px-1 pb-10 sm:px-0">
+            <DashboardWelcome />
+            <DashboardTrackOverview />
+            <DashboardQuickActions />
+            <DashboardHowItWorks />
         </div>
     );
 };

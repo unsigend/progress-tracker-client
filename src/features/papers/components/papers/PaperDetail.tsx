@@ -78,9 +78,9 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
     };
 
     return (
-        <div className="w-full max-w-5xl">
+        <div className="w-full max-w-7xl">
             <Card className="border-border/50 shadow-sm">
-                <CardContent className="p-8 sm:p-10 md:p-12">
+                <CardContent className="p-8 sm:p-10 md:p-12 lg:p-14">
                     <div className="mb-8 flex justify-between items-center">
                         <BackButton onClick={() => navigate(-1)} />
                         <DropdownMenu>
@@ -114,8 +114,8 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
                             <Loader2 className="size-6 animate-spin text-muted-foreground" />
                         </div>
                     ) : paper ? (
-                        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 mt-4">
-                            <div className="flex-1 min-w-0 space-y-6">
+                        <div className="mt-4 flex flex-col gap-10 lg:flex-row lg:gap-14">
+                            <div className="min-w-0 flex-1 space-y-6">
                                 <div className="space-y-3">
                                     <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground leading-tight tracking-tight">
                                         {paper.title}
@@ -170,11 +170,11 @@ export const PaperDetail = ({ paperId }: PaperDetailProps) => {
                             </div>
 
                             {paper.fileUrl && (
-                                <div className="flex justify-start lg:justify-end lg:flex-shrink-0">
+                                <div className="flex w-full justify-start lg:w-[24rem] lg:shrink-0 lg:justify-end xl:w-[28rem]">
                                     <PaperPdfPreview
                                         fileUrl={paper.fileUrl}
                                         title={paper.title}
-                                        className="w-40 h-52 md:w-48 md:h-64"
+                                        className="aspect-[8.5/11] h-auto w-full max-w-md lg:max-w-none"
                                     />
                                 </div>
                             )}

@@ -1,112 +1,160 @@
 /**
- * DevProgressData - Interface for development progress data
+ * DevProgressData - Versioned development progress entry.
+ * `id` mirrors the version key and is used as a stable React key (not shown in UI).
  */
 export interface DevProgressData {
     id: string;
+    version: string;
     title: string;
-    description: string;
-    date?: string;
+    desc: string;
     status: "completed" | "coming-soon";
+    publishDate: string;
 }
 
 /**
- * devProgressData - The data for the development progress
+ * Versioning notes derived from git history:
+ * - Pre-1.0.0 feature work uses `meta-x.y.z` tags.
+ * - `v1.0.0` marks the official baseline after Role-based Access Control (2025-11-04).
+ * - Minor bumps = new tracker / major feature surface.
+ * - Patch bumps = fixes and smaller enhancements.
+ *
+ * Ordered newest → oldest for the About timeline.
  */
 export const devProgressData: DevProgressData[] = [
     {
-        id: "user-book-status-control",
+        id: "1.3.0",
+        version: "v1.3.0",
+        title: "Paper Tracking & Dashboard Home Rebuild",
+        desc: "Ship the Papers tracker (library, private papers, PDF preview, time logging) alongside landing showcase polish and a rebuilt dashboard home with Reading, Courses, and Papers entry points.",
+        status: "completed",
+        publishDate: "July 26, 2026",
+    },
+    {
+        id: "1.2.2",
+        version: "v1.2.2",
+        title: "Auth Session Recovery",
+        desc: "Add an ApiClient response interceptor that handles 401 responses and redirects expired sessions back to login.",
+        status: "completed",
+        publishDate: "May 25, 2026",
+    },
+    {
+        id: "1.2.1",
+        version: "v1.2.1",
         title: "User Book Status Control",
-        description:
-            "Small feature update: add marking a in-progress book as complete and marking a complete book as in-progress",
+        desc: "Allow marking an in-progress book as complete and returning a completed book to in-progress from the reading tracker.",
         status: "completed",
-        date: "January 22, 2026",
+        publishDate: "January 22, 2026",
     },
     {
-        id: "courses-dashboard-new-feature",
-        title: "Browse By University List",
-        description:
-            "Add browse by university list to the courses dashboard to browse courses by top-rated university and fix responsive design issues.",
+        id: "1.2.0",
+        version: "v1.2.0",
+        title: "Browse Courses by University",
+        desc: "Add university browsing and quick actions on the courses home, with responsive fixes for course and recording lists.",
         status: "completed",
-        date: "January 8, 2026",
+        publishDate: "January 8, 2026",
     },
     {
-        id: "patch-v1.0.1",
-        title: "Patch V 1.0.1",
-        description:
-            "Patch V 1.0.1: Add pagination support for reading recordings and fix issues with random IDs.",
+        id: "1.1.2",
+        version: "v1.1.2",
+        title: "Recording List View Modes",
+        desc: "Enhance the recording list with a view-mode toggle for denser browsing of reading history.",
         status: "completed",
-        date: "December 26, 2025",
+        publishDate: "December 31, 2025",
     },
     {
-        id: "role-based-access-control",
+        id: "1.1.1",
+        version: "v1.1.1",
+        title: "Reading Recordings Pagination Patch",
+        desc: "Patch release: add pagination support for reading recordings and stabilize list identity handling.",
+        status: "completed",
+        publishDate: "December 26, 2025",
+    },
+    {
+        id: "1.1.0",
+        version: "v1.1.0",
+        title: "Courses Progress Tracking",
+        desc: "Introduce the Courses module: course library, private courses, user-course tracking, minute logging, and daily recording views.",
+        status: "completed",
+        publishDate: "November 16, 2025",
+    },
+    {
+        id: "1.0.0",
+        version: "v1.0.0",
         title: "Role-based Access Control",
-        description:
-            "Implement comprehensive RBAC system to protect sensitive endpoints and resources. Integrate Policy-based Access Control System.",
+        desc: "Official 1.0 baseline. Implement RBAC and permission rules to protect sensitive library endpoints and resources with policy-based access control.",
         status: "completed",
-        date: "November 4, 2025",
+        publishDate: "November 4, 2025",
     },
     {
-        id: "rebuild-backend-hexagonal-architecture",
-        title: "Rebuild Backend with Hexagonal Architecture",
-        description:
-            "Refactor the backend using Hexagonal Architecture with Domain Driven Design (DDD) principles to decouple the modules dependencies and improve the scalability and maintainability.",
+        id: "meta-0.8.0",
+        version: "meta-0.8.0",
+        title: "Hexagonal Backend Rebuild",
+        desc: "Rebuild the backend with Hexagonal Architecture and DDD-oriented module boundaries to improve scalability and maintainability.",
         status: "completed",
-        date: "October 28, 2025",
+        publishDate: "October 25, 2025",
     },
     {
-        id: "deployment-e2e-testing",
-        title: "Deployment",
-        description:
-            "Deploy the application across multiple platforms into production and apply end-to-end testing.",
+        id: "meta-0.7.0",
+        version: "meta-0.7.0",
+        title: "Production Deployment",
+        desc: "Deploy Progress Tracker across production platforms, wire analytics/SEO, and stabilize routing for hosted environments.",
         status: "completed",
-        date: "October 15, 2025",
+        publishDate: "October 15, 2025",
     },
     {
-        id: "email-notifications",
-        title: "Email Notification System",
-        description:
-            "Secure email-based authentication with verification codes for password reset, account verification, and important notifications with real-time delivery.",
+        id: "meta-0.6.0",
+        version: "meta-0.6.0",
+        title: "Email Verification & Password Reset",
+        desc: "Add email-based verification codes for account recovery and password reset with secure frontend flows.",
         status: "completed",
-        date: "October 14, 2025",
+        publishDate: "October 14, 2025",
     },
     {
-        id: "image-compression",
+        id: "meta-0.5.0",
+        version: "meta-0.5.0",
         title: "Image Compression",
-        description:
-            "Automatically compress and optimize images to reduce file size and improve loading speed with minimal quality loss.",
+        desc: "Automatically compress and optimize uploaded images to reduce payload size while preserving visual quality.",
         status: "completed",
-        date: "October 13, 2025",
+        publishDate: "October 13, 2025",
     },
     {
-        id: "reading-progress-tracking",
+        id: "meta-0.4.0",
+        version: "meta-0.4.0",
         title: "Reading Progress Tracking",
-        description:
-            "Track daily and monthly reading progress with pages and minutes read. Monitor completed and in-progress books with detailed page-based analytics.",
+        desc: "Track daily and monthly reading progress with page/minute recordings, in-progress and completed books, and reading statistics.",
         status: "completed",
-        date: "October 10, 2025",
+        publishDate: "October 10, 2025",
     },
     {
-        id: "aws-s3-cloud-image-storage",
-        title: "Amazon AWS S3 Cloud Image Storage",
-        description:
-            "Secure cloud storage with AWS S3 integration for user-uploaded images and data assets.",
+        id: "meta-0.3.0",
+        version: "meta-0.3.0",
+        title: "AWS S3 Cloud Storage",
+        desc: "Integrate Amazon S3 for secure cloud storage of uploaded covers and media assets.",
         status: "completed",
-        date: "September 29, 2025",
+        publishDate: "September 29, 2025",
     },
     {
-        id: "books-library",
+        id: "meta-0.2.0",
+        version: "meta-0.2.0",
         title: "Books Library",
-        description:
-            "Comprehensive book catalog with advanced search, pagination, and persistent search history.",
+        desc: "Ship the shared book catalog with search, sort, pagination, and library browsing foundations.",
         status: "completed",
-        date: "September 28, 2025",
+        publishDate: "September 28, 2025",
     },
     {
-        id: "oauth-auth",
-        title: "OAuth Authentication System",
-        description:
-            "Seamless authentication with GitHub and Google OAuth integration for quick and secure user access.",
+        id: "meta-0.1.0",
+        version: "meta-0.1.0",
+        title: "OAuth Authentication",
+        desc: "Add GitHub and Google OAuth so users can sign in securely without a local-only password flow.",
         status: "completed",
-        date: "September 25, 2025",
+        publishDate: "September 25, 2025",
+    },
+    {
+        id: "meta-0.0.1",
+        version: "meta-0.0.1",
+        title: "Client Foundation",
+        desc: "Bootstrap the client app: landing shell, auth pages, dashboard sidebar, route protection, and early API wiring.",
+        status: "completed",
+        publishDate: "September 14, 2025",
     },
 ];

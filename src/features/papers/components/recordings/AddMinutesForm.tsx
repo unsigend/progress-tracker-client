@@ -77,7 +77,9 @@ export const AddMinutesForm = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+        // Center in the dashboard content area (viewport minus header + main padding),
+        // not the full screen — min-h-screen sits below the header and looks off-center.
+        <div className="flex min-h-[calc(100dvh-8rem)] w-full items-center justify-center">
             <div className="w-full max-w-xl">
                 <Card>
                     <CardHeader>
