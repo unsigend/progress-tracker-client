@@ -177,13 +177,14 @@ export const RecordingList = ({ userBookId }: RecordingListProps) => {
                                             </TableCell>
                                             <TableCell className="px-2 sm:px-4 py-2.5 sm:py-3.5">
                                                 {recording.notes &&
-                                                recording.notes.length > 0 ? (
+                                                recording.notes.trim().length >
+                                                    0 ? (
                                                     <span className="text-xs sm:text-sm text-foreground line-clamp-2">
                                                         {recording.notes}
                                                     </span>
                                                 ) : (
                                                     <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
-                                                        No notes
+                                                        N/A
                                                     </span>
                                                 )}
                                             </TableCell>

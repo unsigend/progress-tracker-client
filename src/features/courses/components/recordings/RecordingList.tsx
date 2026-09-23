@@ -123,9 +123,9 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
      * @param notes - The notes to format
      * @returns Formatted notes string or placeholder
      */
-    const formatNotes = (notes: string | null): string => {
+    const formatNotes = (notes: string | null): string | null => {
         if (!notes || notes.trim().length === 0) {
-            return "No notes";
+            return null;
         }
         return notes;
     };
@@ -261,6 +261,12 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
                                                                 record,
                                                                 recordType
                                                             );
+                                                        const notesText =
+                                                            recordTypeData
+                                                                ? formatNotes(
+                                                                      recordTypeData.notes
+                                                                  )
+                                                                : null;
                                                         return (
                                                             <TableCell
                                                                 key={recordType}
@@ -279,11 +285,15 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
                                                                                 recordTypeData.minutes
                                                                             )}
                                                                         </span>
-                                                                    ) : (
+                                                                    ) : notesText ? (
                                                                         <span className="text-xs sm:text-sm text-foreground line-clamp-2">
-                                                                            {formatNotes(
-                                                                                recordTypeData.notes
-                                                                            )}
+                                                                            {
+                                                                                notesText
+                                                                            }
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
+                                                                            N/A
                                                                         </span>
                                                                     )
                                                                 ) : (
