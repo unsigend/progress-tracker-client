@@ -34,45 +34,47 @@ export const UniversityList = () => {
                         "grid-cols-2",
                         "sm:grid-cols-3",
                         "lg:grid-cols-6",
-                        "auto-rows-fr"
+                        "auto-rows-fr",
                     )}
                 >
-                    {universityLogos.map((university) => (
-                        <button
-                            key={university.value}
-                            onClick={() =>
-                                handleUniversityClick(university.value)
-                            }
-                            className={cn(
-                                "group flex flex-col items-center justify-center gap-3",
-                                "transition-all duration-300",
-                                "hover:scale-105",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg",
-                                "cursor-pointer"
-                            )}
-                            aria-label={`Browse ${university.name} courses`}
-                        >
-                            <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-2 border-border/50 group-hover:border-border transition-colors duration-300 overflow-hidden">
-                                <AvatarImage
-                                    src={university.url}
-                                    alt={university.name}
-                                    className="object-contain p-0"
-                                />
-                                <AvatarFallback className="text-xs font-medium">
-                                    {university.name.charAt(0)}
-                                </AvatarFallback>
-                            </Avatar>
-                            <span
+                    {universityLogos
+                        .filter((university) => university.featured !== false)
+                        .map((university) => (
+                            <button
+                                key={university.value}
+                                onClick={() =>
+                                    handleUniversityClick(university.value)
+                                }
                                 className={cn(
-                                    "text-xs sm:text-sm font-medium text-muted-foreground text-center",
-                                    "transition-colors duration-300",
-                                    "group-hover:text-foreground"
+                                    "group flex flex-col items-center justify-center gap-3",
+                                    "transition-all duration-300",
+                                    "hover:scale-105",
+                                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg",
+                                    "cursor-pointer",
                                 )}
+                                aria-label={`Browse ${university.name} courses`}
                             >
-                                {university.name}
-                            </span>
-                        </button>
-                    ))}
+                                <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-2 border-border/50 group-hover:border-border transition-colors duration-300 overflow-hidden">
+                                    <AvatarImage
+                                        src={university.url}
+                                        alt={university.name}
+                                        className="object-contain p-0"
+                                    />
+                                    <AvatarFallback className="text-xs font-medium">
+                                        {university.name.charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <span
+                                    className={cn(
+                                        "text-xs sm:text-sm font-medium text-muted-foreground text-center",
+                                        "transition-colors duration-300",
+                                        "group-hover:text-foreground",
+                                    )}
+                                >
+                                    {university.name}
+                                </span>
+                            </button>
+                        ))}
                 </div>
             </CardContent>
         </Card>

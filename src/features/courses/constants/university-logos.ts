@@ -7,6 +7,8 @@ export interface UniversityLogo {
     name: string;
     url: string;
     value: string;
+    /** Hidden from the "Browse By University" grid when false */
+    featured?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export const universityLogos: UniversityLogo[] = [
         name: "UW Madison",
         url: `${BASE_IMAGE_URL}/uw-madison.svg`,
         value: "UW Madison",
+        featured: false,
     },
 ];
 

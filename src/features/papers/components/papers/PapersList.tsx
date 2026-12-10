@@ -3,18 +3,37 @@ import { Link, useNavigate } from "react-router";
 import { SearchBar } from "@/components/common/SearchBar";
 import { SmartPagination } from "@/components/common/SmartPagination";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Loader2 } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { FileText, Plus, SearchX } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
 import { ROUTES_CONSTANTS } from "@/constants/routes.constant";
 import { PAPER_CONSTANTS } from "@/constants/paper.constant";
 import { usePapers } from "@/features/papers/api/papers/hooks/usePapers";
 import { usePaperQuery } from "@/features/papers/api/papers/hooks/usePaperQuery";
 import {
-    formatAuthors,
-    hasDisplayValue,
-} from "@/features/papers/lib/format";
+    PaperRow,
+    PaperRowSkeleton,
+} from "@/features/papers/components/papers/PaperRow";
 import { cn } from "@/lib/utils";
+
+const SKELETON_COUNT = 5;
+
+const chipClassName = (active: boolean) =>
+    cn(
+        "inline-flex h-8 items-center rounded-full border px-3.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer",
+        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        active
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-border/70 bg-background text-muted-foreground hover:border-foreground/20 hover:text-foreground"
+    );
 
 /**
  * PapersList - Smart component for displaying the public paper library
@@ -93,18 +112,31 @@ export const PapersList = () => {
             ? allCategories
             : PAPER_CONSTANTS.PAPER.PREDEFINED_CATEGORIES.slice(0, 12);
 
+    const totalCount = papersData?.totalCount ?? 0;
+    const newPaperPath = ROUTES_CONSTANTS.DASHBOARD().PAPERS().LIST().NEW();
+
     return (
         <div className="w-full">
-            <Card>
-                <CardHeader className="pb-4">
-                    <div className="flex justify-center mb-6">
-                        <h1 className="text-3xl font-bold tracking-tight">
+            <Card className="gap-0 overflow-hidden py-0">
+                <CardHeader className="relative gap-0 border-b border-border/60 px-6 py-10 sm:px-10">
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-muted),transparent_70%)]"
+                    />
+                    <div className="relative flex flex-col items-center text-center">
+                        <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
+                            <FileText className="size-3.5" />
                             Paper Library
+                        </span>
+                        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                            Explore Research Papers
                         </h1>
-                    </div>
+                        <p className="mt-2 max-w-md text-sm text-muted-foreground sm:text-base">
+                            Read the classics, follow the ideas, and track
+                            every paper you work through.
+                        </p>
 
-                    <div className="flex justify-center">
-                        <div className="w-full max-w-2xl">
+                        <div className="mt-8 w-full max-w-2xl">
                             <SearchBar
                                 placeholder="Search by title, author, or category..."
                                 searchTerm={searchTerm}
@@ -114,116 +146,125 @@ export const PapersList = () => {
                                 onSubmit={handleSearchSubmit}
                             />
                         </div>
-                    </div>
 
-                    {displayCategories.length > 0 && (
-                        <div className="mt-6">
-                            <div className="flex flex-wrap items-center gap-2 justify-center">
+                        {displayCategories.length > 0 && (
+                            <div className="mt-6 flex max-w-4xl flex-wrap items-center justify-center gap-2">
+                                <button
+                                    type="button"
+                                    className={chipClassName(!searchValue)}
+                                    onClick={() => setValue("")}
+                                >
+                                    All
+                                </button>
                                 {displayCategories.map((category) => (
-                                    <Badge
+                                    <button
                                         key={category}
-                                        variant={
-                                            selectedCategory === category
-                                                ? "default"
-                                                : "outline"
-                                        }
-                                        className={cn(
-                                            "text-sm font-normal cursor-pointer transition-all duration-200",
-                                            selectedCategory === category
-                                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                                                : "hover:bg-accent hover:text-accent-foreground"
+                                        type="button"
+                                        className={chipClassName(
+                                            searchValue.toLowerCase() ===
+                                                category.toLowerCase()
                                         )}
                                         onClick={() =>
                                             handleCategoryClick(category)
                                         }
                                     >
-                                        {category}
-                                    </Badge>
+                                        {category.charAt(0).toUpperCase() +
+                                            category.slice(1)}
+                                    </button>
                                 ))}
-                                {selectedCategory && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="text-xs h-6 px-2"
-                                        onClick={() => setValue("")}
-                                    >
-                                        Clear filter
-                                    </Button>
-                                )}
                             </div>
-                        </div>
-                    )}
-
-                    <div className="flex justify-end mt-4">
-                        <Link
-                            to={ROUTES_CONSTANTS.DASHBOARD()
-                                .PAPERS()
-                                .LIST()
-                                .NEW()}
-                        >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-xs"
-                            >
-                                Add Paper
-                            </Button>
-                        </Link>
+                        )}
                     </div>
                 </CardHeader>
 
-                <CardContent className="min-h-[700px]">
+                <CardContent className="px-6 py-6 sm:px-10">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-base font-semibold tracking-tight text-foreground">
+                                {searchValue
+                                    ? `Results for "${selectedCategory || searchValue}"`
+                                    : "All Papers"}
+                            </h2>
+                            {!isLoading && (
+                                <>
+                                    <Separator
+                                        orientation="vertical"
+                                        className="data-[orientation=vertical]:h-4"
+                                    />
+                                    <span className="text-sm text-muted-foreground">
+                                        {totalCount}{" "}
+                                        {totalCount === 1 ? "paper" : "papers"}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                        <Button asChild size="sm" className="rounded-full">
+                            <Link to={newPaperPath}>
+                                <Plus />
+                                Add Paper
+                            </Link>
+                        </Button>
+                    </div>
+
                     {isLoading ? (
-                        <div className="flex justify-center items-center py-30">
-                            <Loader2 className="size-6 animate-spin" />
+                        <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
+                            {Array.from({ length: SKELETON_COUNT }).map(
+                                (_, index) => (
+                                    <PaperRowSkeleton key={index} />
+                                )
+                            )}
                         </div>
                     ) : papers.length > 0 ? (
-                        <div className="space-y-3">
+                        <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
                             {papers.map((paper) => (
-                                <div
+                                <PaperRow
                                     key={paper.id}
-                                    className="group cursor-pointer rounded-xl border border-border/50 hover:border-border hover:bg-muted/30 transition-all duration-200 p-4 sm:p-5"
-                                    onClick={() => handleNavigate(paper.id)}
-                                >
-                                    <h3 className="text-base sm:text-lg font-semibold text-foreground leading-snug tracking-tight line-clamp-2">
-                                        {paper.title}
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground mt-1.5">
-                                        {formatAuthors(paper.authors)}
-                                        <span className="mx-1.5">·</span>
-                                        {paper.year}
-                                    </p>
-                                    {hasDisplayValue(paper.abstract) && (
-                                        <p className="text-sm text-muted-foreground/90 mt-2.5 leading-relaxed line-clamp-2">
-                                            {paper.abstract}
-                                        </p>
-                                    )}
-                                    {paper.categories.length > 0 && (
-                                        <div className="flex flex-wrap gap-1.5 mt-3">
-                                            {paper.categories.map((category) => (
-                                                <Badge
-                                                    key={category}
-                                                    variant="secondary"
-                                                    className="text-xs font-normal"
-                                                >
-                                                    {category}
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                                    paper={paper}
+                                    onClick={handleNavigate}
+                                />
                             ))}
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center py-12">
-                            <p className="text-muted-foreground text-sm">
-                                No papers found
-                            </p>
-                        </div>
+                        <Empty className="border border-border/70 py-16">
+                            <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                    <SearchX />
+                                </EmptyMedia>
+                                <EmptyTitle>No papers found</EmptyTitle>
+                                <EmptyDescription>
+                                    {searchValue
+                                        ? "Try a different keyword or browse another category."
+                                        : "There are no papers yet. Add the first one to get started."}
+                                </EmptyDescription>
+                            </EmptyHeader>
+                            <EmptyContent>
+                                {searchValue ? (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="rounded-full"
+                                        onClick={handleClear}
+                                    >
+                                        Clear search
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        asChild
+                                        size="sm"
+                                        className="rounded-full"
+                                    >
+                                        <Link to={newPaperPath}>
+                                            <Plus />
+                                            Add Paper
+                                        </Link>
+                                    </Button>
+                                )}
+                            </EmptyContent>
+                        </Empty>
                     )}
                 </CardContent>
 
-                <div className="mt-5 pb-4">
+                <div className="pb-8 pt-2">
                     <SmartPagination
                         currentPage={
                             query.page || PAPER_CONSTANTS.PAPER.DEFAULT_PAGE
