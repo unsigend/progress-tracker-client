@@ -43,4 +43,24 @@ export const universityLogos: UniversityLogo[] = [
         url: `${BASE_IMAGE_URL}/Stanford.jpeg`,
         value: "Stanford",
     },
+    {
+        name: "UW Madison",
+        url: `${BASE_IMAGE_URL}/uw-madison.svg`,
+        value: "UW Madison",
+    },
 ];
+
+/**
+ * findUniversityLogo - Find the logo whose value appears in a course source
+ * @param source - The course source, e.g. "CMU University"
+ * @returns The matching university logo, if any
+ */
+export const findUniversityLogo = (
+    source?: string | null
+): UniversityLogo | undefined => {
+    const normalized = source?.trim().toLowerCase();
+    if (!normalized) return undefined;
+    return universityLogos.find((university) =>
+        normalized.includes(university.value.toLowerCase())
+    );
+};
