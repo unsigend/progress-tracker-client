@@ -1,34 +1,27 @@
 import { useMemo, useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import {
-    Loader2,
-    Calendar,
-    GraduationCap,
-    Clock,
-    FileText,
-} from "lucide-react";
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
+import { CalendarDays, GraduationCap } from "lucide-react";
 import { useCourseRecordings } from "@/features/courses/api/recordings/hooks/useRecordings";
 import { COURSE_CONSTANTS } from "@/constants/course.constant";
 import { TextUtils } from "@/lib/utils/text";
 import { DatesUtils } from "@/lib/utils/dates";
-import { cn } from "@/lib/utils";
 import { SmartPagination } from "@/components/common/SmartPagination";
 import type { DailyRecord } from "@/features/courses/api/recordings/models/model";
+
+const SKELETON_ROWS = 4;
 
 /**
  * RecordingListProps - Interface for RecordingList component props
@@ -46,13 +39,12 @@ interface RecordingListProps {
  */
 export const RecordingList = ({ userCourseId }: RecordingListProps) => {
     const [currentPage, setCurrentPage] = useState(
-        COURSE_CONSTANTS.COURSE.DEFAULT_PAGE
+        COURSE_CONSTANTS.COURSE.DEFAULT_PAGE,
     );
-    const [viewMode, setViewMode] = useState<"time" | "notes">("time");
 
     const { data: recordingsData, isLoading } = useCourseRecordings(
         userCourseId,
-        currentPage
+        currentPage,
     );
 
     const [totalPages, setTotalPages] = useState(0);
@@ -96,7 +88,7 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
     const sortedDailyRecords = useMemo(() => {
         const dailyRecords = recordingsData?.dailyRecords ?? [];
         return [...dailyRecords].sort(
-            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
         );
     }, [recordingsData?.dailyRecords]);
 
@@ -138,7 +130,7 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
      */
     const getRecordTypeData = (
         record: DailyRecord,
-        recordType: string
+        recordType: string,
     ): { minutes: number; notes: string | null } | null => {
         const data = record[recordType];
         if (
@@ -154,178 +146,118 @@ export const RecordingList = ({ userCourseId }: RecordingListProps) => {
     };
 
     return (
-        <Card className="min-h-[300px] mb-8">
-            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 pb-4">
-                <CardTitle className="flex items-center gap-2.5 text-lg sm:text-xl font-semibold">
-                    <div className="p-1.5 bg-muted rounded-lg">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                    </div>
+        <Card className="mb-8 gap-0 overflow-hidden py-0">
+            <div className="flex items-center gap-2.5 border-b border-border/60 px-6 py-4">
+                <CalendarDays className="size-4 text-muted-foreground" />
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
                     Course Recordings
-                </CardTitle>
-                <Select
-                    value={viewMode}
-                    onValueChange={(value: "time" | "notes") =>
-                        setViewMode(value)
-                    }
-                >
-                    <SelectTrigger className="w-full sm:w-[140px]">
-                        <div className="flex items-center gap-2">
-                            {viewMode === "time" ? (
-                                <Clock className="h-4 w-4" />
-                            ) : (
-                                <FileText className="h-4 w-4" />
-                            )}
-                            <SelectValue />
-                        </div>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="time">Time</SelectItem>
-                        <SelectItem value="notes">Notes</SelectItem>
-                    </SelectContent>
-                </Select>
-            </CardHeader>
+                </h2>
+            </div>
 
             {isLoading ? (
-                <CardContent>
-                    <div className="flex justify-center items-center py-16">
-                        <Loader2 className="size-8 animate-spin text-muted-foreground" />
-                    </div>
-                </CardContent>
+                <div className="space-y-3 p-6">
+                    {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
+                        <Skeleton key={index} className="h-8 w-full" />
+                    ))}
+                </div>
             ) : sortedDailyRecords.length === 0 ? (
-                <CardContent>
-                    <div className="text-center py-16 text-muted-foreground">
-                        <div className="p-4 bg-muted/50 rounded-full w-fit mx-auto mb-4">
-                            <GraduationCap className="h-8 w-8 opacity-60" />
-                        </div>
-                        <p className="text-lg font-semibold mb-1.5">
-                            No recordings found
-                        </p>
-                        <p className="text-sm">
-                            Start tracking your course progress to see
-                            recordings here
-                        </p>
-                    </div>
-                </CardContent>
+                <Empty className="py-16">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <GraduationCap />
+                        </EmptyMedia>
+                        <EmptyTitle>No recordings yet</EmptyTitle>
+                        <EmptyDescription>
+                            Start tracking your course progress to see your
+                            study sessions here.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
             ) : (
-                <CardContent className="p-0 sm:p-6 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <div className="min-w-full inline-block px-4 sm:px-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="border-b-2 hover:bg-transparent">
-                                        <TableHead className="sticky left-0 bg-background z-10 min-w-[120px] sm:min-w-[140px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                            Date
-                                        </TableHead>
-                                        {availableRecordTypes.map(
-                                            (recordType) => (
-                                                <TableHead
-                                                    key={recordType}
-                                                    className="text-center min-w-[90px] sm:min-w-[110px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm"
-                                                >
-                                                    {formatRecordType(
-                                                        recordType
-                                                    )}
-                                                </TableHead>
-                                            )
-                                        )}
-                                        {viewMode === "time" && (
-                                            <TableHead className="text-center font-semibold min-w-[90px] sm:min-w-[110px] bg-muted/40 text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                                Total
-                                            </TableHead>
-                                        )}
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {sortedDailyRecords.map((record, index) => {
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="border-b border-border/60 bg-muted/30">
+                                <th className="sticky left-0 z-10 bg-muted/30 px-6 py-2.5 text-left text-xs font-medium text-muted-foreground backdrop-blur">
+                                    Date
+                                </th>
+                                {availableRecordTypes.map((recordType) => (
+                                    <th
+                                        key={recordType}
+                                        className="min-w-[140px] px-4 py-2.5 text-left text-xs font-medium text-muted-foreground"
+                                    >
+                                        {formatRecordType(recordType)}
+                                    </th>
+                                ))}
+                                <th className="px-6 py-2.5 text-right text-xs font-medium text-muted-foreground">
+                                    Total
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/60">
+                            {sortedDailyRecords.map((record) => (
+                                <tr
+                                    key={record.date}
+                                    className="group transition-colors hover:bg-muted/30"
+                                >
+                                    <td className="sticky left-0 z-10 whitespace-nowrap bg-card px-6 py-3 align-top font-medium text-foreground transition-colors group-hover:bg-muted/30">
+                                        {DatesUtils.formatDate(record.date)}
+                                    </td>
+                                    {availableRecordTypes.map((recordType) => {
+                                        const data = getRecordTypeData(
+                                            record,
+                                            recordType,
+                                        );
+                                        const notes = data
+                                            ? formatNotes(data.notes)
+                                            : null;
                                         return (
-                                            <TableRow
-                                                key={record.date}
-                                                className={cn(
-                                                    "hover:bg-muted/30 transition-colors",
-                                                    index ===
-                                                        sortedDailyRecords.length -
-                                                            1 && "border-b-0"
-                                                )}
+                                            <td
+                                                key={recordType}
+                                                className="max-w-[220px] px-4 py-3 align-top"
                                             >
-                                                <TableCell className="font-medium sticky left-0 bg-background z-10 px-2 sm:px-4 py-2.5 sm:py-3.5 whitespace-nowrap">
-                                                    <span className="text-xs sm:text-sm text-foreground">
-                                                        {DatesUtils.formatDate(
-                                                            record.date
-                                                        )}
-                                                    </span>
-                                                </TableCell>
-                                                {availableRecordTypes.map(
-                                                    (recordType) => {
-                                                        const recordTypeData =
-                                                            getRecordTypeData(
-                                                                record,
-                                                                recordType
-                                                            );
-                                                        const notesText =
-                                                            recordTypeData
-                                                                ? formatNotes(
-                                                                      recordTypeData.notes
-                                                                  )
-                                                                : null;
-                                                        return (
-                                                            <TableCell
-                                                                key={recordType}
-                                                                className={cn(
-                                                                    "px-2 sm:px-4 py-2.5 sm:py-3.5 text-center",
-                                                                    viewMode ===
-                                                                        "notes" &&
-                                                                        "max-w-[150px] sm:max-w-[200px]"
-                                                                )}
-                                                            >
-                                                                {recordTypeData ? (
-                                                                    viewMode ===
-                                                                    "time" ? (
-                                                                        <span className="text-xs sm:text-sm font-medium text-foreground">
-                                                                            {formatMinutes(
-                                                                                recordTypeData.minutes
-                                                                            )}
-                                                                        </span>
-                                                                    ) : notesText ? (
-                                                                        <span className="text-xs sm:text-sm text-foreground line-clamp-2">
-                                                                            {
-                                                                                notesText
-                                                                            }
-                                                                        </span>
-                                                                    ) : (
-                                                                        <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
-                                                                            N/A
-                                                                        </span>
-                                                                    )
-                                                                ) : (
-                                                                    <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
-                                                                        N/A
-                                                                    </span>
-                                                                )}
-                                                            </TableCell>
-                                                        );
-                                                    }
-                                                )}
-                                                {viewMode === "time" && (
-                                                    <TableCell className="font-semibold bg-muted/20 px-2 sm:px-4 py-2.5 sm:py-3.5 text-center">
-                                                        <span className="text-xs sm:text-sm text-foreground">
+                                                {data ? (
+                                                    <>
+                                                        <span className="tabular-nums text-foreground">
                                                             {formatMinutes(
-                                                                record.total
+                                                                data.minutes,
                                                             )}
                                                         </span>
-                                                    </TableCell>
+                                                        {notes && (
+                                                            <Tooltip>
+                                                                <TooltipTrigger
+                                                                    asChild
+                                                                >
+                                                                    <p className="mt-0.5 line-clamp-1 cursor-default text-xs text-muted-foreground">
+                                                                        {notes}
+                                                                    </p>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent className="max-w-xs">
+                                                                    {notes}
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    <span className="text-muted-foreground/40">
+                                                        —
+                                                    </span>
                                                 )}
-                                            </TableRow>
+                                            </td>
                                         );
                                     })}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </div>
-                </CardContent>
+                                    <td className="px-6 py-3 text-right align-top font-semibold tabular-nums text-foreground">
+                                        {formatMinutes(record.total)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
 
             {sortedDailyRecords.length > 0 && totalPages > 0 && (
-                <div className="mt-5 pb-4">
+                <div className="border-t border-border/60 py-4">
                     <SmartPagination
                         currentPage={currentPage}
                         totalPages={totalPages}

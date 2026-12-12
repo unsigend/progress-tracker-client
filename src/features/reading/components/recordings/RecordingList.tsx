@@ -1,25 +1,30 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from "@/components/ui/empty";
+import { BookOpen, CalendarDays, GitMerge } from "lucide-react";
 import { DeleteDialog } from "@/components/common/DeleteDialog";
-import { Calendar, BookOpen, GitMerge } from "lucide-react";
 import { SmartPagination } from "@/components/common/SmartPagination";
 import { useReadingRecordings } from "@/features/reading/api/recordings/hooks/useRecordings";
 import { useDeleteReadingRecordings } from "@/features/reading/api/recordings/hooks/useDeleteRecordings";
 import { TextUtils } from "@/lib/utils/text";
 import { DatesUtils } from "@/lib/utils/dates";
 import { READING_CONSTANTS } from "@/constants/reading.constant";
-import { cn } from "@/lib/utils";
+
+const SKELETON_ROWS = 4;
 
 /**
  * RecordingListProps - Interface for RecordingList component props
@@ -38,7 +43,7 @@ interface RecordingListProps {
 export const RecordingList = ({ userBookId }: RecordingListProps) => {
     const [showAutoMergeDialog, setShowAutoMergeDialog] = useState(false);
     const [currentPage, setCurrentPage] = useState(
-        READING_CONSTANTS.RECORDINGS.DEFAULT_PAGE
+        READING_CONSTANTS.RECORDINGS.DEFAULT_PAGE,
     );
 
     const query = {
@@ -50,7 +55,7 @@ export const RecordingList = ({ userBookId }: RecordingListProps) => {
 
     const { data: recordingsData, isLoading } = useReadingRecordings(
         userBookId,
-        query
+        query,
     );
     const { mutate: deleteRecordings } = useDeleteReadingRecordings(userBookId);
 
@@ -62,8 +67,8 @@ export const RecordingList = ({ userBookId }: RecordingListProps) => {
         if (totalCount !== undefined) {
             setTotalPages(
                 Math.ceil(
-                    totalCount / READING_CONSTANTS.RECORDINGS.DEFAULT_LIMIT
-                )
+                    totalCount / READING_CONSTANTS.RECORDINGS.DEFAULT_LIMIT,
+                ),
             );
         }
     }, [recordingsData?.totalCount]);
@@ -79,126 +84,120 @@ export const RecordingList = ({ userBookId }: RecordingListProps) => {
     };
 
     return (
-        <Card className="min-h-[300px] mb-8">
-            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 pb-4">
-                <CardTitle className="flex items-center gap-2.5 text-lg sm:text-xl font-semibold">
-                    <div className="p-1.5 bg-muted rounded-lg">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    Reading Recordings
-                </CardTitle>
+        <Card className="mb-8 gap-0 overflow-hidden py-0">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 px-6 py-3">
+                <div className="flex items-center gap-2.5">
+                    <CalendarDays className="size-4 text-muted-foreground" />
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">
+                        Reading Recordings
+                    </h2>
+                </div>
                 <Button
                     variant="outline"
                     size="sm"
-                    className="gap-2 w-full sm:w-auto"
                     onClick={() => setShowAutoMergeDialog(true)}
                 >
-                    <GitMerge className="h-4 w-4" />
+                    <GitMerge />
                     Auto Merge
                 </Button>
-            </CardHeader>
+            </div>
 
             {isLoading ? (
-                <CardContent>
-                    <div className="flex justify-center items-center py-16">
-                        <Loader2 className="size-8 animate-spin text-muted-foreground" />
-                    </div>
-                </CardContent>
+                <div className="space-y-3 p-6">
+                    {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
+                        <Skeleton key={index} className="h-8 w-full" />
+                    ))}
+                </div>
             ) : recordings.length === 0 ? (
-                <CardContent>
-                    <div className="text-center py-16 text-muted-foreground">
-                        <div className="p-4 bg-muted/50 rounded-full w-fit mx-auto mb-4">
-                            <BookOpen className="h-8 w-8 opacity-60" />
-                        </div>
-                        <p className="text-lg font-semibold mb-1.5">
-                            No recordings found
-                        </p>
-                        <p className="text-sm">
-                            Start reading to see your progress here
-                        </p>
-                    </div>
-                </CardContent>
+                <Empty className="py-16">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <BookOpen />
+                        </EmptyMedia>
+                        <EmptyTitle>No recordings yet</EmptyTitle>
+                        <EmptyDescription>
+                            Start reading to see your progress here.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
             ) : (
-                <CardContent className="p-0 sm:p-6 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <div className="min-w-full inline-block px-4 sm:px-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="border-b-2 hover:bg-transparent">
-                                        <TableHead className="min-w-[120px] sm:min-w-[140px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                            Date
-                                        </TableHead>
-                                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                            Pages
-                                        </TableHead>
-                                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                            Time
-                                        </TableHead>
-                                        <TableHead className="min-w-[150px] sm:min-w-[200px] font-semibold text-foreground h-10 sm:h-12 px-2 sm:px-4 text-xs sm:text-sm">
-                                            Notes
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {recordings.map((recording, index) => (
-                                        <TableRow
-                                            key={recording.id}
-                                            className={cn(
-                                                "hover:bg-muted/30 transition-colors",
-                                                index ===
-                                                    recordings.length - 1 &&
-                                                    "border-b-0"
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="border-b border-border/60 bg-muted/30">
+                                <th className="sticky left-0 z-10 bg-muted/30 px-6 py-2.5 text-left text-xs font-medium text-muted-foreground backdrop-blur">
+                                    Date
+                                </th>
+                                <th className="min-w-[100px] px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">
+                                    Pages
+                                </th>
+                                <th className="min-w-[100px] px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">
+                                    Time
+                                </th>
+                                <th className="min-w-[200px] px-6 py-2.5 text-left text-xs font-medium text-muted-foreground">
+                                    Notes
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/60">
+                            {recordings.map((recording) => {
+                                const notes =
+                                    recording.notes &&
+                                    recording.notes.trim().length > 0
+                                        ? recording.notes
+                                        : null;
+                                return (
+                                    <tr
+                                        key={recording.id}
+                                        className="group transition-colors hover:bg-muted/30"
+                                    >
+                                        <td className="sticky left-0 z-10 whitespace-nowrap bg-card px-6 py-3 align-top font-medium text-foreground transition-colors group-hover:bg-muted/30">
+                                            {DatesUtils.formatDate(
+                                                recording.date,
                                             )}
-                                        >
-                                            <TableCell className="font-medium px-2 sm:px-4 py-2.5 sm:py-3.5 whitespace-nowrap">
-                                                <span className="text-xs sm:text-sm text-foreground">
-                                                    {DatesUtils.formatDate(
-                                                        recording.date
-                                                    )}
+                                        </td>
+                                        <td className="px-4 py-3 align-top tabular-nums text-foreground">
+                                            {recording.pages}
+                                        </td>
+                                        <td className="px-4 py-3 align-top tabular-nums text-foreground">
+                                            {recording.minutes ? (
+                                                TextUtils.formatDurationShort(
+                                                    recording.minutes,
+                                                )
+                                            ) : (
+                                                <span className="text-muted-foreground/40">
+                                                    —
                                                 </span>
-                                            </TableCell>
-                                            <TableCell className="text-center px-2 sm:px-4 py-2.5 sm:py-3.5">
-                                                <span className="text-xs sm:text-sm font-medium text-foreground">
-                                                    {recording.pages}
+                                            )}
+                                        </td>
+                                        <td className="max-w-[360px] px-6 py-3 align-top">
+                                            {notes ? (
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <p className="line-clamp-1 cursor-default text-muted-foreground">
+                                                            {notes}
+                                                        </p>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent className="max-w-xs">
+                                                        {notes}
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            ) : (
+                                                <span className="text-muted-foreground/40">
+                                                    —
                                                 </span>
-                                            </TableCell>
-                                            <TableCell className="text-center px-2 sm:px-4 py-2.5 sm:py-3.5">
-                                                {recording.minutes ? (
-                                                    <span className="text-xs sm:text-sm font-medium text-foreground">
-                                                        {TextUtils.formatDurationShort(
-                                                            recording.minutes
-                                                        )}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
-                                                        N/A
-                                                    </span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="px-2 sm:px-4 py-2.5 sm:py-3.5">
-                                                {recording.notes &&
-                                                recording.notes.trim().length >
-                                                    0 ? (
-                                                    <span className="text-xs sm:text-sm text-foreground line-clamp-2">
-                                                        {recording.notes}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-[10px] sm:text-xs text-muted-foreground/60 italic">
-                                                        N/A
-                                                    </span>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </div>
-                </CardContent>
+                                            )}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             )}
 
             {recordings.length > 0 && totalPages > 0 && (
-                <div className="mt-5 pb-4">
+                <div className="border-t border-border/60 py-4">
                     <SmartPagination
                         currentPage={currentPage}
                         totalPages={totalPages}
