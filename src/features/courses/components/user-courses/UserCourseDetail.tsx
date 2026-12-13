@@ -1,22 +1,30 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-    Loader2,
-    Calendar,
+    BookOpen,
+    CalendarCheck,
     CalendarDays,
+    CheckCircle2,
+    ChevronDown,
     Clock,
     ExternalLink,
+    Flag,
+    GraduationCap,
     PieChart,
+    Trash2,
 } from "lucide-react";
 import { DeleteDialog } from "@/components/common/DeleteDialog";
 import { BackButton } from "@/components/common/BackButton";
@@ -24,8 +32,51 @@ import { RecordingsGraph } from "../recordings/RecordingsGraph";
 import { useUserCourse } from "@/features/courses/api/user-courses/hooks/useUserCourse";
 import { useDeleteUserCourse } from "@/features/courses/api/user-courses/hooks/useDeleteUserCourse";
 import { useMarkAsComplete } from "@/features/courses/api/user-courses/hooks/useMarkAsComplete";
+import { findUniversityLogo } from "@/features/courses/constants/university-logos";
 import { ROUTES_CONSTANTS } from "@/constants/routes.constant";
 import { DatesUtils } from "@/lib/utils/dates";
+import { cn } from "@/lib/utils";
+
+const formatCategory = (category: string) =>
+    category.charAt(0).toUpperCase() + category.slice(1);
+
+/**
+ * StatCell - A labeled stat in the course progress strip
+ */
+const StatCell = ({
+    icon,
+    label,
+    children,
+}: {
+    icon: ReactNode;
+    label: string;
+    children: ReactNode;
+}) => (
+    <div className="flex items-center gap-3 bg-card px-6 py-4">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">
+            {icon}
+        </span>
+        <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <div className="truncate text-sm font-medium text-foreground">
+                {children}
+            </div>
+        </div>
+    </div>
+);
+
+const HeroBackground = () => (
+    <>
+        <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,var(--color-muted),transparent_65%)]"
+        />
+        <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+    </>
+);
 
 /**
  * UserCourseDetail - Smart component for displaying user course details
@@ -66,21 +117,40 @@ export const UserCourseDetail = ({
 
     if (isLoading || !userCourse || !userCourse.course) {
         return (
-            <Card>
-                <CardHeader>
-                    <BackButton
-                        onClick={() =>
-                            navigate(
-                                ROUTES_CONSTANTS.DASHBOARD().COURSES().HOME()
-                            )
-                        }
-                    />
-                </CardHeader>
-                <CardContent className="p-8">
-                    <div className="flex justify-center py-12">
-                        <Loader2 className="size-8 animate-spin" />
+            <Card className="gap-0 overflow-hidden border-border/60 py-0">
+                <div className="relative border-b border-border/60 px-6 pb-8 pt-6 sm:px-10">
+                    <HeroBackground />
+                    <div className="relative">
+                        <div className="mb-8">
+                            <BackButton
+                                onClick={() =>
+                                    navigate(
+                                        ROUTES_CONSTANTS.DASHBOARD()
+                                            .COURSES()
+                                            .HOME(),
+                                    )
+                                }
+                            />
+                        </div>
+                        <div className="flex items-start gap-5">
+                            <Skeleton className="size-16 rounded-2xl" />
+                            <div className="flex-1 space-y-3">
+                                <Skeleton className="h-4 w-32" />
+                                <Skeleton className="h-9 w-3/4" />
+                                <Skeleton className="h-6 w-40" />
+                            </div>
+                        </div>
                     </div>
-                </CardContent>
+                </div>
+                <div className="grid gap-6 p-6 sm:p-10 lg:grid-cols-3">
+                    <div className="space-y-3 lg:col-span-2">
+                        <Skeleton className="h-5 w-40" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-2/3" />
+                    </div>
+                    <Skeleton className="h-56 rounded-xl" />
+                </div>
             </Card>
         );
     }
@@ -88,237 +158,188 @@ export const UserCourseDetail = ({
     const course = userCourse.course;
     const isCompleted = userCourse.status === "COMPLETED";
     const canMarkAsComplete = !isCompleted;
+    const source = course.source?.trim() || "";
+    const logo = findUniversityLogo(source);
+    const categories = (course.categories || []).filter(
+        (category) => category && category.trim() !== "",
+    );
+    const duration = DatesUtils.formatDuration(userCourse.totalMinutes);
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row justify-between">
-                <BackButton onClick={() => navigate(-1)} />
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="shadow-sm"
-                        >
-                            Actions
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        {canMarkAsComplete && (
-                            <DropdownMenuItem
-                                onClick={handleMarkAsComplete}
-                                disabled={!canMarkAsComplete}
-                            >
-                                Mark as Complete
-                            </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem
-                            onClick={handleDeleteClick}
-                            className="text-destructive focus:text-destructive"
-                        >
-                            Delete
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </CardHeader>
-            <CardContent className="p-8 sm:p-10 lg:p-12">
-                <div className="space-y-8 sm:space-y-10">
-                    {/* Course Header - Title and Categories */}
-                    <div className="space-y-4">
-                        <div>
-                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground leading-tight tracking-tight">
+        <Card className="gap-0 overflow-hidden border-border/60 py-0">
+            {/* Hero */}
+            <div className="relative border-b border-border/60 px-6 pb-8 pt-6 sm:px-10 sm:pb-10">
+                <HeroBackground />
+                <div className="relative">
+                    <div className="mb-8 flex items-center justify-between gap-3">
+                        <BackButton onClick={() => navigate(-1)} />
+                        <div className="flex items-center gap-2">
+                            {course.officialWebsiteUrl && (
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    size="sm"
+                                    className="hidden rounded-full bg-background sm:inline-flex"
+                                >
+                                    <a
+                                        href={course.officialWebsiteUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink />
+                                        Course Website
+                                    </a>
+                                </Button>
+                            )}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="rounded-full bg-background"
+                                    >
+                                        Actions
+                                        <ChevronDown />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="w-48"
+                                >
+                                    {canMarkAsComplete && (
+                                        <>
+                                            <DropdownMenuItem
+                                                onClick={handleMarkAsComplete}
+                                                disabled={!canMarkAsComplete}
+                                            >
+                                                <CheckCircle2 />
+                                                Mark as Complete
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                        </>
+                                    )}
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        onClick={handleDeleteClick}
+                                    >
+                                        <Trash2 />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                        <Avatar className="size-16 rounded-2xl border border-border/60 bg-background shadow-sm sm:size-20">
+                            {logo && (
+                                <AvatarImage
+                                    src={logo.url}
+                                    alt={logo.name}
+                                    className="object-contain p-2"
+                                />
+                            )}
+                            <AvatarFallback className="rounded-2xl bg-muted text-muted-foreground">
+                                <GraduationCap className="size-7" />
+                            </AvatarFallback>
+                        </Avatar>
+
+                        <div className="min-w-0 flex-1 space-y-3">
+                            {source && (
+                                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                                    {source}
+                                </p>
+                            )}
+                            <h1 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
                                 {course.name}
                             </h1>
-                        </div>
-
-                        {/* Categories */}
-                        {course.categories && course.categories.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                                {course.categories
-                                    .filter((cat) => cat && cat.trim() !== "")
-                                    .map((category, index) => (
-                                        <Badge
-                                            key={index}
-                                            variant="secondary"
-                                            className="text-sm font-normal px-3.5 py-1.5 bg-muted/50 hover:bg-muted/70 text-muted-foreground border-0 transition-colors"
-                                        >
-                                            {category.charAt(0).toUpperCase() +
-                                                category.slice(1)}
-                                        </Badge>
-                                    ))}
-                            </div>
-                        )}
-
-                        {/* Status Badge and Source Row */}
-                        <div className="flex flex-wrap items-center gap-4 pt-2">
-                            {/* Status Badge */}
-                            <Badge
-                                variant={
-                                    userCourse.status === "COMPLETED"
-                                        ? "default"
-                                        : "secondary"
-                                }
-                                className="text-sm px-4 py-2"
-                            >
-                                {userCourse.status === "COMPLETED"
-                                    ? "Completed"
-                                    : "In Progress"}
-                            </Badge>
-
-                            {/* Source */}
-                            {course.source && course.source.trim() !== "" && (
-                                <div className="text-base text-muted-foreground/80 font-medium">
-                                    {course.source}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Course Description */}
-                    {course.description && (
-                        <div className="space-y-3 pt-4 border-t border-border/50">
-                            <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
-                                Overview
-                            </h2>
-                            <p className="text-base sm:text-lg text-muted-foreground/90 leading-relaxed whitespace-pre-wrap">
-                                {course.description}
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Combined Timeline, Statistics, and Recording Graph Grid */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4 border-t border-border/50">
-                        {/* Timeline Section */}
-                        <div className="space-y-4">
-                            <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
-                                Timeline
-                            </h2>
-                            <div className="space-y-3">
-                                {/* Start Date */}
-                                {userCourse.startDate && (
-                                    <div className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-muted/20">
-                                        <div className="p-2.5 bg-primary/10 rounded-lg flex-shrink-0">
-                                            <Calendar className="h-5 w-5 text-primary" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                                                Started Learning
-                                            </p>
-                                            <p className="text-base font-semibold text-foreground">
-                                                {DatesUtils.formatDate(
-                                                    userCourse.startDate
-                                                )}
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Complete Date */}
-                                <div className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-muted/20">
-                                    <div className="p-2.5 bg-green-500/10 rounded-lg flex-shrink-0">
-                                        <CalendarDays className="h-5 w-5 text-green-500" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                                            Completed
-                                        </p>
-                                        <p className="text-base font-semibold text-foreground">
-                                            {userCourse.completedDate
-                                                ? DatesUtils.formatDate(
-                                                      userCourse.completedDate
-                                                  )
-                                                : "Not completed yet"}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Progress Section */}
-                        <div className="space-y-4">
-                            <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
-                                Progress
-                            </h2>
-                            <div className="space-y-3">
-                                {/* Total Days */}
-                                <div className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-muted/20">
-                                    <div className="p-2.5 bg-blue-500/10 rounded-lg flex-shrink-0">
-                                        <CalendarDays className="h-5 w-5 text-blue-500" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                                            Total Days
-                                        </p>
-                                        <p className="text-2xl font-bold text-foreground">
-                                            {userCourse.totalDays}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Total Time */}
-                                <div className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-muted/20">
-                                    <div className="p-2.5 bg-purple-500/10 rounded-lg flex-shrink-0">
-                                        <Clock className="h-5 w-5 text-purple-500" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                                            Time Spent
-                                        </p>
-                                        <p className="text-2xl font-bold text-foreground">
-                                            {
-                                                DatesUtils.formatDuration(
-                                                    userCourse.totalMinutes
-                                                ).value
-                                            }{" "}
-                                            <span className="text-base font-normal text-muted-foreground">
-                                                {
-                                                    DatesUtils.formatDuration(
-                                                        userCourse.totalMinutes
-                                                    ).unit
-                                                }
-                                            </span>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Recording Statistics Section */}
-                        <div className="space-y-4">
-                            <h2 className="text-xl sm:text-2xl font-semibold text-foreground flex items-center gap-2">
-                                <PieChart className="h-5 w-5" />
-                                Recording Stats
-                            </h2>
-                            <div className="flex items-center justify-center p-4 rounded-lg border border-border/50 bg-muted/10">
-                                <RecordingsGraph userCourseId={userCourse.id} />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Course Metadata - Website */}
-                    {course.officialWebsiteUrl && (
-                        <div className="pt-4 border-t border-border/50">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                asChild
-                                className="h-auto p-0 text-sm sm:text-base"
-                            >
-                                <a
-                                    href={course.officialWebsiteUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium"
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                                <Badge
+                                    variant="outline"
+                                    className={cn(
+                                        "gap-1.5 rounded-full px-2.5 py-1 font-medium",
+                                        isCompleted
+                                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                            : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+                                    )}
                                 >
-                                    <ExternalLink className="w-4 h-4" />
-                                    <span>Visit Course Website</span>
-                                </a>
-                            </Button>
+                                    <span
+                                        className={cn(
+                                            "size-1.5 rounded-full",
+                                            isCompleted
+                                                ? "bg-emerald-500"
+                                                : "bg-amber-500",
+                                        )}
+                                    />
+                                    {isCompleted ? "Completed" : "In Progress"}
+                                </Badge>
+                                {categories.map((category, index) => (
+                                    <Badge
+                                        key={index}
+                                        variant="secondary"
+                                        className="rounded-full px-2.5 py-1 font-medium text-muted-foreground"
+                                    >
+                                        {formatCategory(category)}
+                                    </Badge>
+                                ))}
+                            </div>
                         </div>
-                    )}
+                    </div>
                 </div>
-            </CardContent>
+            </div>
+
+            {/* Progress strip */}
+            <div className="grid grid-cols-1 gap-px border-b border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCell icon={<Flag />} label="Started">
+                    {userCourse.startDate
+                        ? DatesUtils.formatDate(userCourse.startDate)
+                        : "Not started"}
+                </StatCell>
+                <StatCell icon={<CalendarCheck />} label="Completed">
+                    {userCourse.completedDate
+                        ? DatesUtils.formatDate(userCourse.completedDate)
+                        : "Not completed yet"}
+                </StatCell>
+                <StatCell icon={<CalendarDays />} label="Days studied">
+                    {userCourse.totalDays}{" "}
+                    {userCourse.totalDays === 1 ? "day" : "days"}
+                </StatCell>
+                <StatCell icon={<Clock />} label="Time spent">
+                    {duration.value} {duration.unit}
+                </StatCell>
+            </div>
+
+            {/* Body */}
+            <div className="grid gap-6 p-6 sm:p-10 lg:grid-cols-3">
+                <section className="space-y-3 lg:col-span-2">
+                    <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
+                        <BookOpen className="size-5 text-muted-foreground" />
+                        Overview
+                    </h2>
+                    {course.description ? (
+                        <p className="whitespace-pre-wrap text-[15px] leading-7 text-muted-foreground">
+                            {course.description}
+                        </p>
+                    ) : (
+                        <p className="text-sm italic text-muted-foreground">
+                            No description has been added yet.
+                        </p>
+                    )}
+                </section>
+
+                <aside className="flex h-full flex-col rounded-xl border border-border/60 bg-gradient-to-br from-muted/60 to-background p-5">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <PieChart className="size-4 text-muted-foreground" />
+                        Time Breakdown
+                    </h2>
+                    <div className="flex flex-1 items-center pt-4">
+                        <RecordingsGraph
+                            userCourseId={userCourse.id}
+                            variant="inline"
+                        />
+                    </div>
+                </aside>
+            </div>
 
             <DeleteDialog
                 open={showDeleteDialog}
